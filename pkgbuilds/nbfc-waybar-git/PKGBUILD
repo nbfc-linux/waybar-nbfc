@@ -1,0 +1,37 @@
+# Maintainer: Benjamin Abendroth <braph93@gmx.de>
+
+pkgname=nbfc-waybar-git
+_pkgname=nbfc-waybar
+pkgver=0
+pkgrel=1
+pkgdesc="Waybar Custom Module for NBFC-Linux"
+arch=('i686' 'x86_64')
+url="https://github.com/nbfc-linux/waybar-nbfc"
+makedepends=('git' 'meson')
+depends=('waybar')
+license=('GPL-3.0-or-later')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+source=("${_pkgname}::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+	cd "${srcdir}/${_pkgname}"
+
+  ./get_version.sh
+}
+
+build() {
+	cd "${srcdir}/${_pkgname}"
+
+  meson setup build --prefix=/usr
+  meson compile -C build
+}
+
+package() {
+	cd "${srcdir}/${_pkgname}"
+
+  DESTDIR="$pkgdir" meson install -C build
+}
+
+# vim:set ts=2 sw=2 et:

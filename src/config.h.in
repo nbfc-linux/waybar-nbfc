@@ -1,0 +1,4 @@
+#pragma once
+
+#mesondefine DATA_DIR
+#mesondefine VERSION

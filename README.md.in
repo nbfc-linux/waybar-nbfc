@@ -1,0 +1,65 @@
+# nbfc-waybar
+
+**nbfc-waybar** is a simple Gtk-based Waybar custom module for [nbfc-linux](https://github.com/nbfc-linux/nbfc-linux).
+
+It is written in C.
+
+Installation
+------------
+
+### Packages
+
+| Operating System      | Download                       | Command                                        |
+|-----------------------|--------------------------------|-------------------------------------------------
+| Arch Linux            | [%TAG%](%ARCHLINUX_URL%)       | `sudo pacman -U ./%ARCHLINUX_PACKAGE%`         |
+| Debian Trixie         | [%TAG%](%DEBIAN_TRIXIE_URL%)   | `sudo apt install ./%DEBIAN_TRIXIE_PACKAGE%`   |
+| Debian Bookworm       | [%TAG%](%DEBIAN_BOOKWORM_URL%) | `sudo apt install ./%DEBIAN_BOOKWORM_PACKAGE%` |
+| Ubuntu Resolute       | [%TAG%](%UBUNTU_RESOLUTE_URL%) | `sudo apt install ./%UBUNTU_RESOLUTE_PACKAGE%` |
+| Ubuntu Noble          | [%TAG%](%UBUNTU_NOBLE_URL%)    | `sudo apt install ./%UBUNTU_NOBLE_PACKAGE%`    |
+| Ubuntu Jammy          | [%TAG%](%UBUNTU_JAMMY_URL%)    | `sudo apt install ./%UBUNTU_JAMMY_PACKAGE%`    |
+| Linux Mint 22         | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`   |
+| Linux Mint 21         | [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`   |
+| Fedora 45             | [%TAG%](%FEDORA_45_URL%)       | `sudo dnf install ./%FEDORA_45_PACKAGE%`       |
+| Fedora 44             | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`       |
+| Fedora 43             | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
+| OpenSuse (Tumbleweed) | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`     |
+
+Usage
+-----
+
+Add the module to your Waybar config (`~/.config/waybar/config.jsonc`):
+
+```json
+    "custom/nbfc": {
+        "exec": "nbfc-waybar",
+        "return-type": "json",
+        "interval": 5,
+        "on-click": "nbfc-waybar --popup",
+        "tooltip": true
+    }
+```
+
+`return-type` must be `json`: without it Waybar treats the module output as plain
+text and shows the raw JSON line as the label. The module shows one
+`<name> <speed>%` segment per fan, or `<name> auto` while the
+fan is in auto mode, and `offline` while the daemon is unreachable. Left-clicking
+the module opens a popup with one slider and one `Auto` checkbox per fan;
+left-clicking again closes the popup. Waybar does not hand the module geometry to
+external scripts, so the popup is positioned by the compositor.
+
+Optional styling, e.g. in `~/.config/waybar/style.css`:
+
+```css
+#custom-nbfc.offline {
+    color: red;
+}
+```
+
+Development
+-----------
+
+The client library [nbfc-lib](https://github.com/nbfc-linux/nbfc-lib) is
+vendored into `src/` (`nbfc.h`, `nbfc.c`, `nxjson.h`, `nxjson.c`). After
+updating a local nbfc-lib checkout, run `./update_nbfc_lib.sh
+[path-to-checkout]` to refresh these files; the script defaults to the
+gitignored in-project checkout at `./nbfc-lib/`.

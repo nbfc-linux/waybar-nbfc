@@ -1,0 +1,91 @@
+#!/bin/bash
+
+RPM_TOPDIR=/tmp/nbfc-waybar.rpm
+
+set -e
+
+cd "$(dirname "$0")"
+
+osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
+[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
+. "$osr"
+case " ${ID:-} ${ID_LIKE:-} " in
+  *fedora*) ;;
+  *) echo "Not on fedora"; exit 1 ;;
+esac
+
+dnf install -y --setopt=install_weak_deps=False \
+  git \
+  gcc \
+  rpmbuild
+
+dnf install -y --setopt=install_weak_deps=False \
+  meson \
+  gtk3-devel
+
+rm -rf nbfc-waybar
+
+git clone https://github.com/nbfc-linux/waybar-nbfc
+
+cd nbfc-waybar
+
+VERSION=$(./get_version.sh)
+
+meson setup build --prefix=/usr
+meson compile -C build
+
+rm -rf "$RPM_TOPDIR"
+mkdir -p "$RPM_TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+
+BUILDDIR="$PWD/build"
+
+cat > "$RPM_TOPDIR/SPECS/nbfc-waybar.spec" <<'EOF'
+Name:           nbfc-waybar
+Version:        @VERSION@
+Release:        1
+Summary:        Waybar Custom Module for NBFC-Linux
+AutoReqProv:    yes
+License:        GPL-3.0-or-later
+URL:            https://github.com/nbfc-linux/waybar-nbfc
+Packager:       Benjamin Abendroth <braph93@gmx.de>
+Requires:       waybar
+
+%description
+Waybar Custom Module for NBFC-Linux
+
+%prep
+
+%build
+
+%install
+DESTDIR=%{buildroot} meson install -C @BUILDDIR@
+
+
+%files
+%{_bindir}/nbfc-waybar
+%{_datadir}/nbfc-waybar/tray.ico
+
+%clean
+EOF
+
+sed -i \
+  -e "s|@VERSION@|$VERSION|g" \
+  -e "s|@BUILDDIR@|$BUILDDIR|g" \
+  "$RPM_TOPDIR/SPECS/nbfc-waybar.spec"
+
+cat >> "$RPM_TOPDIR/SPECS/nbfc-waybar.spec" <<EOF
+%changelog
+* $(LC_ALL=C date '+%a %b %d %Y') Benjamin Abendroth <braph93@gmx.de> - $VERSION-1
+- Update to $VERSION
+EOF
+
+OUT_DIR="/root/$(basename "$0" .sh)/packages"
+mkdir -p "$OUT_DIR"
+
+rpmbuild --define "_topdir $RPM_TOPDIR" -bb "$RPM_TOPDIR/SPECS/nbfc-waybar.spec"
+
+cp "$RPM_TOPDIR"/RPMS/*/*.rpm "$OUT_DIR"/
+
+dnf install -y "$OUT_DIR"/nbfc-waybar-*.rpm
+
+nbfc-waybar --version
