@@ -37,7 +37,8 @@ cd "$SRC"
 
 VERSION=$(./get_version.sh)
 
-meson setup build --prefix=/usr
+# fix: rpmlint W: position-independent-executable-suggested -- build PIE.
+meson setup build --prefix=/usr -Db_pie=true
 meson compile -C build
 
 rm -rf "$RPM_TOPDIR"
@@ -65,6 +66,8 @@ Waybar Custom Module for NBFC-Linux
 
 %install
 DESTDIR=%{buildroot} meson install -C @BUILDDIR@
+# fix: rpmlint W: unstripped-binary-or-object -- strip ELF binaries post-install.
+find %{buildroot} -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
 
 
 %files
@@ -92,6 +95,6 @@ rpmbuild --define "_topdir $RPM_TOPDIR" -bb "$RPM_TOPDIR/SPECS/nbfc-waybar.spec"
 
 cp "$RPM_TOPDIR"/RPMS/*/*.rpm "$OUT_DIR"/
 
-dnf install -y "$OUT_DIR"/nbfc-waybar-*.rpm
+dnf install -y --setopt=tsflags= "$OUT_DIR"/nbfc-waybar-*.rpm
 
 nbfc-waybar --version

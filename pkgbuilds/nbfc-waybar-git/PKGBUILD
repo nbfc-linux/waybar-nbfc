@@ -8,7 +8,9 @@ pkgdesc="Waybar Custom Module for NBFC-Linux"
 arch=('i686' 'x86_64')
 url="https://github.com/nbfc-linux/waybar-nbfc"
 makedepends=('git' 'meson')
-depends=('waybar')
+# fix: namcap E: Dependency glib2/glibc detected and not included;
+# W: libgtk-3.so.0 uninstalled dependency -- declare the real runtime deps.
+depends=('waybar' 'gtk3' 'glib2' 'glibc')
 license=('GPL-3.0-or-later')
 provides=("${_pkgname}")
 conflicts=("${_pkgname}")

@@ -45,9 +45,14 @@ mkdir -p "$DEST_DIR/DEBIAN"
 meson setup build --prefix=/usr
 meson compile -C build
 DESTDIR="$DEST_DIR" meson install -C build
+# fix: lintian E: unstripped-binary-or-object -- meson's default debug
+# buildtype leaves ELF binaries unstripped; strip after install.
+find "$DEST_DIR" -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
 
 ARCH=$(dpkg --print-architecture)
 
+# fix: lintian E: extended-description-is-empty -- add a proper extended
+# description paragraph (indented continuation lines).
 cat > "$DEST_DIR/DEBIAN/control" <<'EOF'
 Package: nbfc-waybar
 Version: @VERSION@
@@ -59,6 +64,9 @@ Section: utils
 Priority: optional
 Homepage: https://github.com/nbfc-linux/waybar-nbfc
 Description: Waybar Custom Module for NBFC-Linux
+ This package provides a waybar custom module that displays the current
+ notebook fan speeds and lets the user control them, using the nbfc-linux
+ daemon as the backend that actually controls the fans.
 EOF
 
 # fpm parity: Installed-Size as int(bytes/1024); dpkg-deb does not set it.
@@ -71,23 +79,26 @@ sed -i \
   "$DEST_DIR/DEBIAN/control"
 
 mkdir -p "$DEST_DIR/usr/share/doc/nbfc-waybar"
+# fix: lintian W: copyright-without-copyright-notice -- add the year.
 cat > "$DEST_DIR/usr/share/doc/nbfc-waybar/copyright" <<'EOF'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: nbfc-waybar
 Source: https://github.com/nbfc-linux/waybar-nbfc
 
 Files: *
-Copyright: Benjamin Abendroth
+Copyright: 2026 Benjamin Abendroth
 License: GPL-3+
 EOF
 
 BUILD_DATE=$(date +%F)
+# fix: lintian W: syntax-error-in-debian-changelog -- the changelog trailer
+# line must start with exactly one leading space, not two.
 cat > "$DEST_DIR/usr/share/doc/nbfc-waybar/changelog" <<EOF
 nbfc-waybar ($VERSION) stable; urgency=medium
 
   * Package built on $BUILD_DATE.
 
-  -- Benjamin Abendroth <braph93@gmx.de>  $(date -R)
+ -- Benjamin Abendroth <braph93@gmx.de>  $(date -R)
 EOF
 gzip -9 -n -f "$DEST_DIR/usr/share/doc/nbfc-waybar/changelog"
 
