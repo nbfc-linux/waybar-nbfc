@@ -4,11 +4,14 @@ import sys
 import requests
 
 OWNER = "nbfc-linux"
-REPO  = "nbfc-waybar"
+REPO  = "waybar-nbfc"
 
 def replace_package_data(content):
     url = f"https://api.github.com/repos/{OWNER}/{REPO}/releases/latest"
     response = requests.get(url)
+    if response.status_code == 404:
+        sys.exit("error: no GitHub release found for %s/%s yet; "
+                 "the README generator needs at least one release." % (OWNER, REPO))
     response.raise_for_status()
     releases = response.json()
 
