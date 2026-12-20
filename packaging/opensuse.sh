@@ -25,11 +25,17 @@ zypper -n --gpg-auto-import-keys install --no-recommends \
   gtk3-devel \
   rpm-build
 
-rm -rf nbfc-waybar
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC="$1"
+else
+  rm -rf waybar-nbfc
+  git clone https://github.com/nbfc-linux/waybar-nbfc
+  SRC=waybar-nbfc
+fi
 
-git clone https://github.com/nbfc-linux/waybar-nbfc
-
-cd nbfc-waybar
+cd "$SRC"
 
 VERSION=$(./get_version.sh)
 
