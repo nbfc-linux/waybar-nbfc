@@ -1,4 +1,4 @@
-project: nbfc-waybar
+project: waybar-nbfc
 builds:
   - os: debian-trixie
     family: debian
@@ -8,13 +8,13 @@ builds:
     image: docker.io/library/debian:bookworm
   - os: ubuntu-resolute
     family: debian
-    image: ubuntu:resolute
+    image: docker.io/library/ubuntu:resolute
   - os: ubuntu-noble
     family: debian
-    image: ubuntu:noble
+    image: docker.io/library/ubuntu:noble
   - os: ubuntu-jammy
     family: debian
-    image: ubuntu:jammy
+    image: docker.io/library/ubuntu:jammy
   - os: linux-mint-22
     family: debian
     image: docker.io/linuxmintd/mint22-amd64
