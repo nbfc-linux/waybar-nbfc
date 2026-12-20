@@ -5,22 +5,24 @@
 Test on every distribution nbfc-linux ships packages for:
 
 - Arch Linux
-- Debian Trixie
 - Debian Bookworm
-- Ubuntu Resolute
-- Ubuntu Noble
+- Debian Trixie
 - Ubuntu Jammy
-- Linux Mint 22
+- Ubuntu Noble
+- Ubuntu Resolute
 - Linux Mint 21
-- Fedora 45
-- Fedora 44
+- Linux Mint 22
 - Fedora 43
-- OpenSuse Tumbleweed
+- Fedora 44
+- Fedora 45
+- openSUSE Tumbleweed
 
 ## Fake daemon
 
-A fake nbfc server is available at https://github.com/nbfc-linux/nbfc-lib.
-Use it to exercise the module without real EC hardware.
+The fake daemon `fake_nbfc_server.py` lives in the
+[nbfc-lib](https://github.com/nbfc-linux/nbfc-lib) repository:
+
+    python3 fake_nbfc_server.py --fan=cpu --fan=gpu
 
 ## Bar mode
 
