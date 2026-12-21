@@ -28,6 +28,8 @@ def replace_package_data(content):
         'fedora-43':        'FEDORA_43',
         'opensuse':         'OPENSUSE',
         'arch-linux':       'ARCHLINUX',
+        'void':             'VOID',
+        'alpine':           'ALPINE',
     }
 
     TAG = releases['tag_name']
