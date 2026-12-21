@@ -5,7 +5,7 @@ import requests
 import hashlib
 
 OWNER = "nbfc-linux"
-REPO  = "nbfc-waybar"
+REPO  = "waybar-nbfc"
 LATEST_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/releases/latest"
 
 with open(sys.argv[1]) as fh:
