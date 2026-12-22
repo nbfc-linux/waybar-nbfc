@@ -9,18 +9,15 @@ REPO  = "waybar-nbfc"
 def replace_package_data(content):
     url = f"https://api.github.com/repos/{OWNER}/{REPO}/releases/latest"
     response = requests.get(url)
-    if response.status_code == 404:
-        sys.exit("error: no GitHub release found for %s/%s yet; "
-                 "the README generator needs at least one release." % (OWNER, REPO))
     response.raise_for_status()
     releases = response.json()
 
     mapping = {
         'debian-trixie':    'DEBIAN_TRIXIE',
         'debian-bookworm':  'DEBIAN_BOOKWORM',
+        'ubuntu-resolute':  'UBUNTU_RESOLUTE',
         'ubuntu-noble':     'UBUNTU_NOBLE',
         'ubuntu-jammy':     'UBUNTU_JAMMY',
-        'ubuntu-resolute':  'UBUNTU_RESOLUTE',
         'linux-mint-22':    'LINUX_MINT_22',
         'linux-mint-21':    'LINUX_MINT_21',
         'fedora-45':        'FEDORA_45',

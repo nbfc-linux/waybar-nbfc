@@ -9,22 +9,22 @@ Installation
 
 ### Packages
 
-| Operating System      | Download                       | Command                                        |
-|-----------------------|--------------------------------|-------------------------------------------------
-| Arch Linux            | [%TAG%](%ARCHLINUX_URL%)       | `sudo pacman -U ./%ARCHLINUX_PACKAGE%`         |
-| Debian Trixie         | [%TAG%](%DEBIAN_TRIXIE_URL%)   | `sudo apt install ./%DEBIAN_TRIXIE_PACKAGE%`   |
-| Debian Bookworm       | [%TAG%](%DEBIAN_BOOKWORM_URL%) | `sudo apt install ./%DEBIAN_BOOKWORM_PACKAGE%` |
-| Ubuntu Resolute       | [%TAG%](%UBUNTU_RESOLUTE_URL%) | `sudo apt install ./%UBUNTU_RESOLUTE_PACKAGE%` |
-| Ubuntu Noble          | [%TAG%](%UBUNTU_NOBLE_URL%)    | `sudo apt install ./%UBUNTU_NOBLE_PACKAGE%`    |
-| Ubuntu Jammy          | [%TAG%](%UBUNTU_JAMMY_URL%)    | `sudo apt install ./%UBUNTU_JAMMY_PACKAGE%`    |
-| Linux Mint 22         | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`   |
-| Linux Mint 21         | [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`   |
-| Fedora 45             | [%TAG%](%FEDORA_45_URL%)       | `sudo dnf install ./%FEDORA_45_PACKAGE%`       |
-| Fedora 44             | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`       |
-| Fedora 43             | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
-| OpenSuse (Tumbleweed) | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`     |
-| Void Linux            | [%TAG%](%VOID_URL%)            | `sudo xbps-rindex -a ./%VOID_PACKAGE% && sudo xbps-install -y -R . %VOID_PACKAGE%` |
-| Alpine Linux          | [%TAG%](%ALPINE_URL%)          | `sudo apk add --allow-untrusted ./%ALPINE_PACKAGE%` |
+| Operating System        | Download                       | Command                                                                            |
+|-------------------------|--------------------------------|------------------------------------------------------------------------------------
+| Arch Linux              | [%TAG%](%ARCHLINUX_URL%)       | `sudo pacman -U ./%ARCHLINUX_PACKAGE%`                                             |
+| Debian Trixie           | [%TAG%](%DEBIAN_TRIXIE_URL%)   | `sudo apt install ./%DEBIAN_TRIXIE_PACKAGE%`                                       |
+| Debian Bookworm         | [%TAG%](%DEBIAN_BOOKWORM_URL%) | `sudo apt install ./%DEBIAN_BOOKWORM_PACKAGE%`                                     |
+| Ubuntu Resolute         | [%TAG%](%UBUNTU_RESOLUTE_URL%) | `sudo apt install ./%UBUNTU_RESOLUTE_PACKAGE%`                                     |
+| Ubuntu Noble            | [%TAG%](%UBUNTU_NOBLE_URL%)    | `sudo apt install ./%UBUNTU_NOBLE_PACKAGE%`                                        |
+| Ubuntu Jammy            | [%TAG%](%UBUNTU_JAMMY_URL%)    | `sudo apt install ./%UBUNTU_JAMMY_PACKAGE%`                                        |
+| Linux Mint 22 (Wilma)   | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`                                       |
+| Linux Mint 21 (Vanessa) | [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`                                       |
+| Fedora 45               | [%TAG%](%FEDORA_45_URL%)       | `sudo dnf install ./%FEDORA_45_PACKAGE%`                                           |
+| Fedora 44               | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`                                           |
+| Fedora 43               | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`                                           |
+| OpenSuse (Tumbleweed)   | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`                                         |
+| Void Linux              | [%TAG%](%VOID_URL%)            | `sudo xbps-rindex -a ./%VOID_PACKAGE% && sudo xbps-install -y -R . %VOID_PACKAGE%` |
+| Alpine Linux            | [%TAG%](%ALPINE_URL%)          | `sudo apk add --allow-untrusted ./%ALPINE_PACKAGE%`                                |
 
 The module is published to the AUR as `nbfc-waybar`, so Arch Linux users can
 also install it with:
