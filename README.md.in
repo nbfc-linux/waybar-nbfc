@@ -26,6 +26,11 @@ Installation
 | Void Linux            | [%TAG%](%VOID_URL%)            | `sudo xbps-rindex -a ./%VOID_PACKAGE% && sudo xbps-install -y -R . %VOID_PACKAGE%` |
 | Alpine Linux          | [%TAG%](%ALPINE_URL%)          | `sudo apk add --allow-untrusted ./%ALPINE_PACKAGE%` |
 
+The module is published to the AUR as `nbfc-waybar`, so Arch Linux users can
+also install it with:
+
+    yay -S nbfc-waybar
+
 Usage
 -----
 
