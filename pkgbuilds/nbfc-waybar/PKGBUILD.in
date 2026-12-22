@@ -1,6 +1,9 @@
 # Maintainer: Benjamin Abendroth <braph93@gmx.de>
 
 pkgname=nbfc-waybar
+# The GitHub repo is named waybar-nbfc, so the release tarball unpacks into
+# waybar-nbfc-<pkgver>, not <pkgname>-<pkgver>.
+_github_repo=waybar-nbfc
 pkgver=%TAG%
 pkgrel=1
 pkgdesc="Waybar Custom Module for NBFC-Linux"
@@ -13,14 +16,14 @@ source=("$pkgname-$pkgver.tar.gz::https://github.com/nbfc-linux/waybar-nbfc/arch
 sha256sums=('%SHA256%')
 
 build() {
-	cd "${srcdir}/${pkgname}-${pkgver}"
+	cd "${srcdir}/${_github_repo}-${pkgver}"
 
   meson setup build --prefix=/usr
   meson compile -C build
 }
 
 package() {
-	cd "${srcdir}/${pkgname}-${pkgver}"
+	cd "${srcdir}/${_github_repo}-${pkgver}"
 
   DESTDIR="$pkgdir" meson install -C build
 }
