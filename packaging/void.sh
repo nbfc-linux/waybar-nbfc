@@ -57,7 +57,9 @@ homepage="https://github.com/nbfc-linux/waybar-nbfc"
 build_style=meson
 hostmakedepends="meson ninja pkg-config"
 makedepends="gtk+3-devel"
-depends="gtk+3 glib Waybar"
+# waybar itself is not packaged for void (not in the void repos), so the module
+# cannot declare it as a hard dependency here; it stays installable instead.
+depends="gtk+3 glib"
 # void.sh stages the source tree (local tree or git clone) in local-src/ of
 # the void-packages checkout; the template copies it into $wrksrc itself,
 # so there is no distfile to fetch.
@@ -80,10 +82,11 @@ cd void-packages
 ./xbps-src -H /var/cache/xbps/hostdir pkg waybar-nbfc
 
 # Move the built package where build.py picks it up. Only this project's
-# package: the shared cache hostdir may hold packages of other projects.
+# package at this version: the shared cache hostdir may hold packages of
+# other projects and of earlier versions.
 mkdir -p /root/void/packages
 rm -f /root/void/packages/*.xbps
-cp -a /var/cache/xbps/hostdir/binpkgs/waybar-nbfc-*.xbps /root/void/packages/
+cp -a /var/cache/xbps/hostdir/binpkgs/waybar-nbfc-${VERSION}_*.xbps /root/void/packages/
 
 # Prove the package is installable: xbps-install takes package names, not file
 # paths, so index the built package as a local repository and install from it.
