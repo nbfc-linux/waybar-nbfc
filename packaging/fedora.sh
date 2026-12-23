@@ -1,18 +1,113 @@
-#!/bin/bash
-
-RPM_TOPDIR=/tmp/nbfc-waybar.rpm
+#!/bin/sh
 
 set -e
 
-cd "$(dirname "$0")"
+PROJECT=waybar-nbfc
+FAMILY=fedora
+REPO=https://github.com/nbfc-linux/waybar-nbfc
 
-osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
-[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
-. "$osr"
-case " ${ID:-} ${ID_LIKE:-} " in
-  *fedora*) ;;
-  *) echo "Not on fedora"; exit 1 ;;
+die() {
+  echo "$0: $1" >&2
+  exit 1
+}
+
+usage() {
+  cat <<EOF
+Usage: $0 [OPTION]...
+
+Builds the $PROJECT package for the $FAMILY family.
+
+Options:
+  --source <DIR>       Build the source tree in <DIR> instead of cloning
+                       $REPO. The tree is copied into the build directory;
+                       the original is never modified.
+  --package-dir <DIR>  Copy the built package to <DIR>
+                       (default: current working directory).
+  --no-os-check        Build even when the OS is not of the $FAMILY family.
+  --install            Install the built package after building.
+  --test               Test the installed package (requires --install).
+  --help               Show this help and exit.
+EOF
+}
+
+SOURCE=
+PACKAGE_DIR=$(pwd)
+OS_CHECK=yes
+INSTALL=
+TEST=
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --source=*)
+      SOURCE=${1#--source=}
+      ;;
+    --source)
+      [ $# -ge 2 ] || die "--source needs a value"
+      SOURCE=$2
+      shift
+      ;;
+    --package-dir=*)
+      PACKAGE_DIR=${1#--package-dir=}
+      ;;
+    --package-dir)
+      [ $# -ge 2 ] || die "--package-dir needs a value"
+      PACKAGE_DIR=$2
+      shift
+      ;;
+    --no-os-check)
+      OS_CHECK=no
+      ;;
+    --install)
+      INSTALL=yes
+      ;;
+    --test)
+      TEST=yes
+      ;;
+    *)
+      die "unknown option: $1 (see --help)"
+      ;;
+  esac
+  shift
+done
+
+if [ -n "$TEST" ] && [ -z "$INSTALL" ]; then
+  die "--test requires --install"
+fi
+
+# A relative --package-dir must resolve against the caller's cwd; the script
+# cd's into the build directory before delivering, so normalize here.
+case "$PACKAGE_DIR" in
+  /*) ;;
+  *) PACKAGE_DIR="$(pwd)/$PACKAGE_DIR" ;;
 esac
+
+if [ "$(id -u)" -ne 0 ]; then
+  die "must run as root"
+fi
+
+if [ "$OS_CHECK" = yes ]; then
+  osr=/etc/os-release
+  [ -r "$osr" ] || osr=/usr/lib/os-release
+  [ -r "$osr" ] || die "cannot read os-release; use --no-os-check"
+  . "$osr"
+  case " ${ID:-} ${ID_LIKE:-} " in
+    *fedora*) ;;
+    *) die "not a fedora-family system; use --no-os-check" ;;
+  esac
+fi
+
+BUILD_DIR="${TMPDIR:-/tmp}/${PROJECT}.${FAMILY}.build"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+
+SRC="$BUILD_DIR/src"
+RPM_TOPDIR="$BUILD_DIR/nbfc-waybar.rpm"
+
+
 
 dnf install -y --setopt=install_weak_deps=False \
   git \
@@ -23,14 +118,13 @@ dnf install -y --setopt=install_weak_deps=False \
   meson \
   gtk3-devel
 
-# With an argument, build that source tree instead of cloning from GitHub.
-if [ $# -ge 1 ]; then
-  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
-  SRC="$1"
+# Source tree: --source copies it into the build directory (the original is
+# never modified); without --source the project is cloned from GitHub.
+if [ -n "$SOURCE" ]; then
+  [ -d "$SOURCE" ] || die "not a directory: $SOURCE"
+  cp -a "$SOURCE" "$SRC"
 else
-  rm -rf waybar-nbfc
-  git clone https://github.com/nbfc-linux/waybar-nbfc
-  SRC=waybar-nbfc
+  git clone "$REPO" "$SRC"
 fi
 
 cd "$SRC"
@@ -42,7 +136,7 @@ meson setup build --prefix=/usr -Db_pie=true
 meson compile -C build
 
 rm -rf "$RPM_TOPDIR"
-mkdir -p "$RPM_TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+mkdir -p "$RPM_TOPDIR"/BUILD "$RPM_TOPDIR"/RPMS "$RPM_TOPDIR"/SOURCES "$RPM_TOPDIR"/SPECS "$RPM_TOPDIR"/SRPMS
 
 BUILDDIR="$PWD/build"
 
@@ -88,13 +182,16 @@ cat >> "$RPM_TOPDIR/SPECS/nbfc-waybar.spec" <<EOF
 - Update to $VERSION
 EOF
 
-OUT_DIR="/root/$(basename "$0" .sh)/packages"
-mkdir -p "$OUT_DIR"
+mkdir -p "$PACKAGE_DIR"
+rm -f "$PACKAGE_DIR"/nbfc-waybar-*.rpm
 
 rpmbuild --define "_topdir $RPM_TOPDIR" -bb "$RPM_TOPDIR/SPECS/nbfc-waybar.spec"
 
-cp "$RPM_TOPDIR"/RPMS/*/*.rpm "$OUT_DIR"/
+cp "$RPM_TOPDIR"/RPMS/*/nbfc-waybar-$VERSION-1.*.rpm "$PACKAGE_DIR"/
 
-dnf install -y --setopt=tsflags= "$OUT_DIR"/nbfc-waybar-*.rpm
-
-nbfc-waybar --version
+if [ -n "$INSTALL" ]; then
+  dnf install -y --setopt=tsflags= "$PACKAGE_DIR"/nbfc-waybar-*.rpm
+fi
+if [ -n "$TEST" ]; then
+  nbfc-waybar --version
+fi
